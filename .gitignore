@@ -233,3 +233,6 @@ __pycache__/
 finopsflow_dbt/logs/
 finopsflow_dbt/target/
 finopsflow_dbt/dbt_packages/
+src_backup/
+
+/src_backup/
