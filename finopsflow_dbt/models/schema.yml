@@ -52,3 +52,50 @@ models:
       - name: ServiceCategoryCandidate
         data_tests:
           - not_null
+
+
+  - name: stg_daily_active_users
+    description: Daily synthetic active user staging model.
+    columns:
+      - name: activity_date
+        data_tests:
+          - not_null
+          - unique
+      - name: daily_active_users
+        data_tests:
+          - not_null
+      - name: data_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['synthetic']
+
+  - name: daily_database_cost
+    description: Daily AWS and Azure database and compute cost aggregation.
+    columns:
+      - name: cost_date
+        data_tests:
+          - not_null
+      - name: BillingCurrency
+        data_tests:
+          - not_null
+      - name: total_database_cost
+        data_tests:
+          - not_null
+
+  - name: daily_unit_economics
+    description: Daily shared database cost allocation per active user.
+    columns:
+      - name: cost_date
+        data_tests:
+          - not_null
+          - unique
+      - name: daily_active_users
+        data_tests:
+          - not_null
+      - name: shared_database_cost
+        data_tests:
+          - not_null
+      - name: cost_per_active_user
+        data_tests:
+          - not_null

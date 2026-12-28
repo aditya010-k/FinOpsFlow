@@ -9,3 +9,21 @@ sources:
         description: Combined billing records from AWS and Azure
         meta:
           external_location: "../../data/processed/unified_cloud_billing.parquet"
+
+      - name: daily_active_users
+        description: "Daily synthetic active user counts loaded into DuckDB."
+        columns:
+          - name: activity_date
+            data_tests:
+              - not_null
+              - unique
+
+          - name: daily_active_users
+            data_tests:
+              - not_null
+
+          - name: data_source
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['synthetic']
