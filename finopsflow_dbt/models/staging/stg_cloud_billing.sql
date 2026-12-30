@@ -25,5 +25,5 @@ SELECT
     SourceEffectivePrice
 
 FROM read_parquet(
-    'data/processed/unified_cloud_billing.parquet'
+    '../data/processed/unified_cloud_billing.parquet'
 )
