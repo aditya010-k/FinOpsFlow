@@ -76,26 +76,56 @@ models:
       - name: cost_date
         data_tests:
           - not_null
+
       - name: BillingCurrency
         data_tests:
           - not_null
+
       - name: total_database_cost
         data_tests:
           - not_null
 
+      - name: total_compute_cost
+        data_tests:
+          - not_null
+
+      - name: total_shared_cost
+        data_tests:
+          - not_null
+
   - name: daily_unit_economics
-    description: Daily shared database cost allocation per active user.
+    description: Daily shared database and compute cost allocation per active user.
     columns:
+
       - name: cost_date
         data_tests:
           - not_null
           - unique
+
       - name: daily_active_users
         data_tests:
           - not_null
+
       - name: shared_database_cost
         data_tests:
           - not_null
+
+      - name: shared_compute_cost
+        data_tests:
+          - not_null
+
+      - name: total_shared_cost
+        data_tests:
+          - not_null
+
+      - name: database_cost_per_active_user
+        data_tests:
+          - not_null
+
+      - name: compute_cost_per_active_user
+        data_tests:
+          - not_null
+
       - name: cost_per_active_user
         data_tests:
           - not_null

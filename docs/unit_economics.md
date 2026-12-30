@@ -1,44 +1,41 @@
-
-# FinOpsFlow - Unit Economics
+﻿# FinOpsFlow - Unit Economics and Cloud Cost Analytics
 
 ## 1. Project Overview
 
-This implementation extends the existing FinOpsFlow
-cloud cost analytics pipeline by introducing Daily Active
-Users (DAU) data and shared database cost allocation.
+FinOpsFlow extends its AWS and Azure cloud billing analytics pipeline
+with Daily Active Users (DAU) data and shared cloud cost allocation.
 
-The objective is to calculate the average daily
-database cost per active user using dbt and DuckDB.
+The objective is to calculate database cost, compute cost, and combined
+cloud cost per active user using Python, DuckDB, dbt, and Apache Superset.
 
 ## 2. Data Sources
 
 ### Cloud Billing Data
-- AWS and Azure unified billing records.
-- Existing billing database: DuckDB.
-- Billing table: stg_cloud_billing.
+- Cloud providers: AWS and Azure.
+- Source model: stg_cloud_billing.
 - Billing period: 2026-06-15 to 2026-12-11.
-- Database billing currency: USD.
+- Billing currency: USD.
+- Database and compute costs are aggregated separately.
 
 ### Daily Active Users
-- File: data/raw/usage/daily_active_users.csv
-- Source: Synthetic user activity data.
+- Source file: data/raw/usage/daily_active_users.csv
+- Source type: Synthetic user activity data.
 - Total records: 180.
 - Unique activity dates: 180.
 - Minimum DAU: 10,445.
 - Maximum DAU: 15,454.
 
-DAU values are synthetic and are not actual customer
+DAU values are synthetic and do not represent actual customer
 usage measurements.
 
 ## 3. Data Engineering
 
 Python scripts:
-
 - src/generate_dau_dataset.py
 - src/ingest_dau_to_duckdb.py
 
-The generated DAU dataset is validated and ingested
-into DuckDB as daily_active_users.
+The generated DAU dataset is ingested into DuckDB as
+daily_active_users.
 
 Validation results:
 - 180 records loaded.
@@ -48,7 +45,7 @@ Validation results:
 
 ## 4. dbt Models
 
-### Staging
+### Staging Models
 - stg_cloud_billing
 - stg_daily_active_users
 
@@ -56,82 +53,141 @@ Validation results:
 - daily_database_cost
 - daily_unit_economics
 
-The daily_database_cost model aggregates AWS and
-Azure database and compute costs by date and currency.
+The daily_database_cost model aggregates AWS and Azure
+database and compute expenditure by date and currency.
 
-Compute costs are retained as separate metrics.
+The daily_unit_economics model joins the daily cost data
+with Daily Active Users using the activity date.
 
-The daily_unit_economics model allocates shared
-database costs across daily active users.
+It retains database and compute expenditure separately
+and calculates their combined cost per active user.
 
 ## 5. Unit Economics Calculation
 
-Cost per Active User is calculated as:
+### Database Cost
 
-Cost per Active User =
-Daily Shared Database Cost / Daily Active Users
-
-Formula:
-
-Daily Database Cost =
+Database Cost =
 AWS Database Cost + Azure Database Cost
 
-Compute expenditure is not included in the
-database cost-per-user calculation.
+### Compute Cost
 
-This represents average allocated unit cost,
-not an individual customer's actual bill.
+Compute Cost =
+AWS Compute Cost + Azure Compute Cost
 
-## 6. Validation Results
+### Combined Shared Cost
+
+Combined Shared Cost =
+Database Cost + Compute Cost
+
+### Per-User Calculations
+
+Database Cost per Active User =
+Daily Database Cost / Daily Active Users
+
+Compute Cost per Active User =
+Daily Compute Cost / Daily Active Users
+
+Total Cost per Active User =
+Combined Shared Cost / Daily Active Users
+
+NULLIF is used in the denominator to prevent division by zero.
+
+These calculations represent average daily allocated
+unit costs, not an individual customer's actual bill.
+
+## 6. Validation and Reconciliation Results
 
 ### Database Cost Summary
-
 - Total database cost: $630,490.76
 - AWS database cost: $286,950.24
 - Azure database cost: $343,540.52
 
-Compute cost is reported separately:
+### Compute Cost Summary
 - Total compute cost: $898,276.35
 
-### Unit Economics Results
-
+### Combined Cloud Cost
+- Total combined cost: $1,528,767.11
 - Daily output records: 180
 - Unique dates: 180
-- Minimum cost per active user: $0.186197
-- Maximum cost per active user: $0.390680
+
+### Unit Economics Results
+- Average daily cost per active user: $0.651362
+- Minimum daily cost per active user: $0.495608
+- Maximum daily cost per active user: $0.913886
 - Invalid DAU records: 0
-- Null unit costs: 0
+- Database formula mismatches: 0
+- Compute formula mismatches: 0
+- Combined formula mismatches: 0
 
 ### Cost Reconciliation
-
-Source database cost: $630,490.76
-Allocated database cost: $630,490.76
-Reconciliation difference: $0.00
+- Source database cost: $630,490.76
+- Allocated database cost: $630,490.76
+- Source compute cost: $898,276.35
+- Allocated compute cost: $898,276.35
+- Combined allocation difference: $0.00
 
 ## 7. dbt Testing
 
-- DAU source tests: 4 passed.
-- Week 3 model tests: 12 passed.
-- Full dbt build: 33 steps passed.
-- Errors: 0.
-- Warnings: 0.
+Final dbt build results:
+- Total successful build steps: 39
+- Table models: 5
+- View models: 2
+- Data tests: 32
+- PASS: 39
+- WARN: 0
+- ERROR: 0
+- SKIP: 0
 
-## 8. Technology Stack
+Execution completed successfully.
+
+## 8. Dashboard and Analytics
+
+Apache Superset is connected to the updated DuckDB
+compatibility database.
+
+Dashboard:
+FinOpsFlow Cloud Cost Intelligence Dashboard
+
+Dashboard components:
+- Daily Active Users Trend
+- Daily Cost per Active User Trend
+- AWS vs Azure Daily Database Cost Comparison
+- Total Cloud Cost KPI
+- Average Daily Active Users KPI
+- Average Cost per Active User KPI
+- Interactive Cost Date Range filter
+
+Verified KPI values:
+- Total Cloud Cost: $1,528,767.11
+- Average Daily Active Users: 13,142
+- Average Cost per Active User: $0.651
+
+Dashboard exports:
+- reports/finopsflow_dashboard.pdf
+- superset/exports/finopsflow_dashboard_export_updated.zip
+
+## 9. Technology Stack
 
 - Python
 - DuckDB
 - dbt
 - SQL
+- Apache Superset
 - CSV
 - Git and GitHub
 
-## 9. Conclusion
+## 10. Conclusion
 
-Week 3 introduces a DAU ingestion pipeline and
-a dbt-based unit economics calculation to FinOpsFlow.
+FinOpsFlow combines cloud billing data from AWS and Azure
+with daily synthetic active user data to calculate cloud
+cost unit economics.
 
-The daily shared database costs from AWS and Azure
-are allocated using daily active user counts.
+Database and compute expenditure are allocated across
+daily active users using dbt analytical models.
 
-The resulting model produces 180 daily analytical
-records with zero cost reconciliation difference.
+The resulting analytical model contains 180 daily records,
+with zero formula mismatches and zero cost reconciliation
+difference.
+
+Apache Superset provides an interactive dashboard for
+monitoring cloud expenditure, usage, and cost per active user.

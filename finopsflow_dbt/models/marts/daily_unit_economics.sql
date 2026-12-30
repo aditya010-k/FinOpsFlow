@@ -1,4 +1,3 @@
-
 {{ config(materialized='table') }}
 
 WITH daily_cost AS (
@@ -41,13 +40,25 @@ SELECT
 
     c.total_database_cost,
     c.total_compute_cost,
+    c.total_shared_cost,
 
     c.total_database_cost AS shared_database_cost,
+    c.total_compute_cost AS shared_compute_cost,
 
     u.daily_active_users,
 
     ROUND(
         c.total_database_cost / NULLIF(u.daily_active_users, 0),
+        6
+    ) AS database_cost_per_active_user,
+
+    ROUND(
+        c.total_compute_cost / NULLIF(u.daily_active_users, 0),
+        6
+    ) AS compute_cost_per_active_user,
+
+    ROUND(
+        c.total_shared_cost / NULLIF(u.daily_active_users, 0),
         6
     ) AS cost_per_active_user,
 
