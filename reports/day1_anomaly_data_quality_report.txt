@@ -1,0 +1,56 @@
+FINOPSFLOW - WEEK 4 DAY 1
+DAILY SERVICE COST DATA QUALITY REPORT
+=======================================================
+
+SOURCE DATA
+Total billing records: 200000
+Start date: 2026-06-15 00:00:00
+End date: 2026-12-11 00:00:00
+Distinct dates: 180
+Cloud providers: AWS, Azure
+Currencies: USD
+
+DATA QUALITY
+Missing dates: 0
+Missing providers: 0
+Missing resources: 0
+Missing services: 0
+Missing categories: 0
+Missing currencies: 0
+Invalid effective costs: 0
+Invalid billed costs: 0
+Negative effective cost records: 4514
+
+AGGREGATION
+Output records: 2520.0
+Service time series: 14.0
+Unique service names: 14.0
+Distinct dates: 180.0
+Expected output records: 2520
+Incomplete time series: 0
+
+COST RECONCILIATION
+Source effective cost: 1922272.7433600018
+Output effective cost: 1922272.7433600058
+Source billed cost: 1861765.2278670026
+Output billed cost: 1861765.2278670014
+Effective cost difference: 3.958120942115784e-09
+Billed cost difference: 1.1641532182693481e-09
+
+PROVIDER-WISE SUMMARY
+cloud_provider  services  billing_records  net_effective_cost  negative_records
+           AWS         7         100000.0        9.057090e+05            4514.0
+         Azure         7         100000.0        1.016564e+06               0.0
+
+NEGATIVE COSTS
+Negative cost records were retained as credits/adjustments.
+They were not removed or converted to positive values.
+
+ANOMALY DETECTION GRAIN
+Daily CloudProvider + ServiceName + ServiceCategory + Currency
+
+OUTPUT FILES
+C:\Users\kushw\Desktop\FinOpsFlow\data\processed\daily_service_cost_anomaly_dataset.csv
+C:\Users\kushw\Desktop\FinOpsFlow\data\processed\daily_service_cost_anomaly_dataset.parquet
+
+FINAL STATUS: SUCCESS
