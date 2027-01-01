@@ -1,0 +1,49 @@
+FINOPSFLOW - FEATURE ENGINEERING REPORT
+============================================================
+
+INPUT DATASET
+Input file: daily_service_cost_anomaly_dataset.parquet
+Input rows: 2520
+Start date: 2026-06-15 00:00:00
+End date: 2026-12-11 00:00:00
+
+FEATURE ENGINEERING
+Previous day cost: LAG(net_effective_cost, 1)
+Rolling average: Previous 7 observations
+Rolling standard deviation: Previous 7 observations
+Cost change: Current cost - previous day cost
+Cost percentage change: Relative to previous day cost
+Rolling deviation: Current cost - previous 7-day average
+Rolling z-score: Deviation / previous 7-day standard deviation
+Calendar features: day_of_week and is_weekend
+
+FEATURE VALIDATION
+Total rows: 2520
+Previous day values: 2506
+Rolling average values: 2422
+Rolling stddev values: 2422
+Percentage change values: 2506
+Available rolling z-scores: 2422
+Incomplete rolling windows: 98
+Invalid current costs: 0
+Non-finite features: 0
+
+COST RECONCILIATION
+Input effective cost: 1922272.7433600035
+Output effective cost: 1922272.743360003
+Effective difference: 4.656612873077393e-10
+Input billed cost: 1861765.2278669982
+Output billed cost: 1861765.2278670024
+Billed difference: 4.190951585769653e-09
+
+MISSING VALUE POLICY
+Initial historical windows remain NULL.
+No zero-filling of incomplete rolling windows.
+Zero denominators produce NULL percentage changes.
+Negative costs are retained.
+
+OUTPUT FILES
+C:\Users\kushw\Desktop\FinOpsFlow\data\processed\cloud_cost_anomaly_features.csv
+C:\Users\kushw\Desktop\FinOpsFlow\data\processed\cloud_cost_anomaly_features.parquet
+
+FINAL STATUS: SUCCESS
