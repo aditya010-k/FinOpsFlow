@@ -1,0 +1,89 @@
+FINOPSFLOW
+CLOUD COST ANOMALY DETECTION MODEL REPORT
+=================================================================
+
+INPUT DATASET
+Input file: cloud_cost_anomaly_features.parquet
+Total input observations: 2520
+Model-ready observations: 2422
+Unscored historical observations: 98
+
+MODEL CONFIGURATION
+Algorithm: Isolation Forest
+Estimators: 200
+Contamination: 0.05
+Random state: 42
+Model strategy: Separate model per provider-service series
+Imputation: Service-level median
+
+FEATURES
+- net_effective_cost
+- daily_cost_change
+- daily_cost_change_pct
+- deviation_from_7d_avg_pct
+- rolling_z_score
+
+MODEL RESULTS
+Models trained: 14
+Total scored observations: 2422
+Normal observations: 2296
+Potential anomalies: 126
+Observed anomaly percentage: 5.20%
+
+SERVICE-WISE RESULTS
+cloud_provider             service_name service_category billing_currency  observations  features_used  anomalies_detected  anomaly_percentage  imputed_feature_values
+           AWS                AWSLambda          Compute              USD           173              5                   9            5.202312                       0
+           AWS         AmazonCloudFront              Web              USD           173              5                   9            5.202312                       0
+           AWS           AmazonDynamoDB        Databases              USD           173              5                   9            5.202312                       0
+           AWS                AmazonEC2          Compute              USD           173              5                   9            5.202312                       0
+           AWS                AmazonEKS          Compute              USD           173              5                   9            5.202312                       0
+           AWS                AmazonRDS        Databases              USD           173              5                   9            5.202312                       0
+           AWS                 AmazonS3          Storage              USD           173              5                   9            5.202312                       0
+         Azure          Azure Functions       Serverless              USD           173              5                   9            5.202312                       0
+         Azure Azure Kubernetes Service       Containers              USD           173              5                   9            5.202312                       0
+         Azure       Azure SQL Database        Databases              USD           173              5                   9            5.202312                       0
+         Azure                Bandwidth       Networking              USD           173              5                   9            5.202312                       0
+         Azure                Cosmos DB        Databases              USD           173              5                   9            5.202312                       0
+         Azure                  Storage          Storage              USD           173              5                   9            5.202312                       0
+         Azure         Virtual Machines          Compute              USD           173              5                   9            5.202312                       0
+
+TOP 20 POTENTIAL ANOMALIES
+ cost_date cloud_provider             service_name  net_effective_cost  anomaly_score
+2026-11-18            AWS                AmazonEC2         7158.358160       0.380773
+2026-11-19            AWS                AmazonEC2         1967.236224       0.243775
+2026-11-07          Azure                Bandwidth          777.392502       0.232682
+2026-11-23          Azure          Azure Functions            0.178331       0.208171
+2026-11-07            AWS         AmazonCloudFront          745.231101       0.203289
+2026-10-26            AWS                AWSLambda            0.147317       0.197638
+2026-11-08            AWS                AWSLambda            0.056083       0.157808
+2026-10-02            AWS                AmazonEKS          837.780000       0.157571
+2026-06-27          Azure Azure Kubernetes Service          934.969116       0.154182
+2026-09-12          Azure                Bandwidth          658.442075       0.152114
+2026-09-21          Azure Azure Kubernetes Service          481.117748       0.147117
+2026-09-16          Azure                  Storage          356.961684       0.143692
+2026-08-22            AWS                 AmazonS3          360.076290       0.141338
+2026-07-08          Azure                  Storage          345.036171       0.140882
+2026-08-16          Azure       Azure SQL Database         2529.101544       0.139528
+2026-09-25            AWS         AmazonCloudFront          320.453419       0.137830
+2026-07-16          Azure         Virtual Machines         2843.938773       0.134286
+2026-10-27          Azure Azure Kubernetes Service          462.308635       0.132810
+2026-10-21            AWS                AmazonRDS         2236.832649       0.131328
+2026-09-14          Azure          Azure Functions            0.169599       0.127623
+
+INTERPRETATION
+Prediction 1: Normal observation.
+Prediction -1: Potential anomaly.
+Higher anomaly score: More unusual according to the model.
+The anomaly score is the negative decision function.
+
+LIMITATIONS
+No labelled ground-truth anomaly dataset was provided.
+Predicted anomalies are potential outliers, not confirmed incidents.
+The 5% contamination setting is an initial modelling assumption.
+Model results require business validation and threshold tuning.
+
+OUTPUT FILES
+C:\Users\kushw\Desktop\FinOpsFlow\data\processed\cloud_cost_anomaly_predictions.csv
+C:\Users\kushw\Desktop\FinOpsFlow\data\processed\cloud_cost_anomaly_predictions.parquet
+
+FINAL STATUS: SUCCESS
